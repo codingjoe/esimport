@@ -189,11 +189,13 @@ describe('expandSubpathPattern', () => {
 
   test('wildcard w/o subpath', async () => {
     assert.deepEqual(
-      await esimport.expandSubpathPattern(
-        './src/hobbits/*.js',
-        'tests/fixtures/fellowship',
-      ),
-      ['./src/hobbits/sam.js', './src/hobbits/frodo.js'],
+      (
+        await esimport.expandSubpathPattern(
+          './src/hobbits/*.js',
+          'tests/fixtures/fellowship',
+        )
+      ).sort(),
+      ['./src/hobbits/frodo.js', './src/hobbits/sam.js'],
     )
   })
 
@@ -438,19 +440,19 @@ describe('treeShake', () => {
 
 describe('compileEntryPoints', () => {
   test('compile entry points', async () => {
-    assert.deepEqual(
-      await esimport.compileEntryPoints(
-        path.join(import.meta.dirname, 'fixtures/fellowship'),
-      ),
-      [
-        {
-          fellowship: 'src/index.js',
-          'fellowship/hobbits/sam.js': 'src/hobbits/sam.js',
-          'fellowship/hobbits/frodo.js': 'src/hobbits/frodo.js',
-        },
-        ['fellowship', 'fellowship/hobbits/sam.js', 'fellowship/hobbits/frodo.js'],
-      ],
+    const [entryPoints, dependencies] = await esimport.compileEntryPoints(
+      path.join(import.meta.dirname, 'fixtures/fellowship'),
     )
+    assert.deepEqual(entryPoints, {
+      fellowship: 'src/index.js',
+      'fellowship/hobbits/frodo.js': 'src/hobbits/frodo.js',
+      'fellowship/hobbits/sam.js': 'src/hobbits/sam.js',
+    })
+    assert.deepEqual(dependencies.sort(), [
+      'fellowship',
+      'fellowship/hobbits/frodo.js',
+      'fellowship/hobbits/sam.js',
+    ])
   })
 })
 
