@@ -50,7 +50,7 @@ That's it!
 By default, esimport bundles every entry point into the import map. Pass
 `--treeshake` to drop [package entry points](https://nodejs.org/api/packages.html#package-entry-points)
 that are not reachable from the project's own entry points, keeping the
-outputs actually imported and removing the rest.
+outputs that the project imports and removing the rest.
 
 ### Output
 
